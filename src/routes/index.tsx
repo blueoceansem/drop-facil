@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Clock,
   Headphones,
   Images,
   Pause,
@@ -19,6 +20,15 @@ import {
 import logoBranca from "@/assets/dropfacil-logo-branca.png.asset.json";
 import logoColorida from "@/assets/dropfacil-logo-colorida.png.asset.json";
 import simboloAviao from "@/assets/dropfacil-simbolo-aviao.png.asset.json";
+import vslVideo from "@/assets/dropfacil-apresentacao.mp4.asset.json";
+import logoAmazon from "@/assets/canal-amazon.png.asset.json";
+import logoMagalu from "@/assets/canal-magalu.png.asset.json";
+import logoMercadoLivre from "@/assets/canal-mercado-livre.png.asset.json";
+import logoNuvemshop from "@/assets/canal-nuvemshop.png.asset.json";
+import logoShopee from "@/assets/canal-shopee.png.asset.json";
+import logoShopify from "@/assets/canal-shopify.png.asset.json";
+import logoTikTok from "@/assets/canal-tiktok-shop.png.asset.json";
+import logoWoo from "@/assets/canal-woocommerce.png.asset.json";
 
 /**
  * Drop Fácil Brasil — página de vendas (LP/VSL) no padrão do manual da marca.
@@ -30,11 +40,18 @@ const CHECKOUT: Record<"mensal" | "anual" | "trimestral", string> = {
   trimestral: "",
 };
 const WHATSAPP = "";
-// Hospede o arquivo DropFacil_VSL_16x9.mp4 no armazenamento do projeto ou em CDN externa.
-const VSL_URL = "/vsl/dropfacil-vsl.mp4";
+const VSL_URL = vslVideo.url;
 
-const MAJOR_CHANNELS = ["Mercado Livre", "Shopee"];
-const MANUAL_CHANNELS = ["Shopify", "Nuvemshop", "WooCommerce", "Amazon", "Magalu", "TikTok Shop"];
+const CHANNELS = [
+  { name: "Mercado Livre", logo: logoMercadoLivre.url, w: 440, h: 303, auto: true },
+  { name: "Shopee", logo: logoShopee.url, w: 393, h: 440, auto: true },
+  { name: "Shopify", logo: logoShopify.url, w: 387, h: 440, auto: false },
+  { name: "Nuvemshop", logo: logoNuvemshop.url, w: 440, h: 73, auto: false },
+  { name: "WooCommerce", logo: logoWoo.url, w: 440, h: 89, auto: false },
+  { name: "Amazon", logo: logoAmazon.url, w: 440, h: 401, auto: false },
+  { name: "Magalu", logo: logoMagalu.url, w: 440, h: 373, auto: false },
+  { name: "TikTok Shop", logo: logoTikTok.url, w: 390, h: 440, auto: false },
+];
 
 /** Atraso de entrada em sequência, igual em todos os blocos. */
 const delay = (index: number, step = 90) => ({ "--d": `${index * step}ms` }) as CSSProperties;
@@ -189,125 +206,105 @@ function ButtonPlan({ label = "Escolher meu plano", glow = false }: { label?: st
 
 function VslPlayer({ onStart }: { onStart: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
-  const [floating, setFloating] = useState(false);
+  const [inView, setInView] = useState(true);
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState(false);
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const video = videoRef.current;
-        setFloating(!!entry && !entry.isIntersecting && !!video && !video.paused && !video.ended);
-      },
-      { threshold: 0.32 },
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
+    const observer = new IntersectionObserver(([entry]) => setInView(!!entry?.isIntersecting), { threshold: 0 });
+    if (areaRef.current) observer.observe(areaRef.current);
     return () => observer.disconnect();
   }, []);
+  // O vídeo só acompanha a rolagem enquanto está tocando de verdade e o espaço dele saiu inteiro da tela.
+  const floating = playing && !inView && !error;
   const play = async () => {
     try {
       await videoRef.current?.play();
-      setPlaying(true);
       setError(false);
     } catch {
+      setPlaying(false);
       setError(true);
     }
   };
   return (
-    <>
-      <div className="vsl-area enter" style={delay(3, 120)} ref={sectionRef}>
-        <div className="vsl-frame">
-          <video
-            ref={videoRef}
-            className="vsl-video"
-            preload="none"
-            playsInline
-            controls={playing}
-            onPlay={() => {
-              setPlaying(true);
-              setStarted(true);
-              onStart();
-            }}
-            onPause={() => {
-              setPlaying(false);
-              setFloating(false);
-            }}
-            onEnded={() => {
-              setEnded(true);
-              setFloating(false);
-              setPlaying(false);
-            }}
-            onError={() => setError(true)}
+    <div className="vsl-area enter" style={delay(3, 120)} ref={areaRef}>
+      <div className={`vsl-frame ${floating ? "is-floating" : ""}`}>
+        <video
+          ref={videoRef}
+          className="vsl-video"
+          preload="none"
+          playsInline
+          controls={playing}
+          onPlay={() => {
+            setPlaying(true);
+            setStarted(true);
+            setEnded(false);
+            onStart();
+          }}
+          onPause={() => setPlaying(false)}
+          onEnded={() => {
+            setEnded(true);
+            setPlaying(false);
+          }}
+          onError={() => {
+            setPlaying(false);
+            setError(true);
+          }}
+          src={VSL_URL}
+        >
+          Seu navegador não suporta vídeo HTML5.
+        </video>
+        {floating && (
+          <button type="button" className="vsl-mini-close" aria-label="Pausar e fechar o vídeo flutuante" onClick={() => videoRef.current?.pause()}>
+            <X size={16} strokeWidth={2.6} />
+          </button>
+        )}
+        {!playing && !ended && (
+          <button
+            type="button"
+            className={`vsl-play-overlay ${started ? "" : "vsl-play-overlay--cover"}`}
+            onClick={play}
+            aria-label="Reproduzir vídeo de apresentação"
           >
-            <source src={VSL_URL} type="video/mp4" onError={() => setError(true)} />
-            Seu navegador não suporta vídeo HTML5.
-          </video>
-          {!playing && !ended && (
+            {!started && (
+              <>
+                <img className="vsl-cover-plane" src={simboloAviao.url} alt="" width={561} height={198} />
+                <img className="vsl-cover-logo" src={logoColorida.url} alt="" width={640} height={542} />
+              </>
+            )}
+            <span className="vsl-play-ring">
+              <Play size={34} fill="currentColor" />
+            </span>
+            <span>ASSISTA À APRESENTAÇÃO</span>
+          </button>
+        )}
+        {ended && (
+          <div className="vsl-finish">
+            <CheckCircle2 size={34} />
+            <strong>Pronto para começar?</strong>
+            <a href="#planos">
+              Conhecer os planos <ArrowRight size={18} />
+            </a>
             <button
               type="button"
-              className={`vsl-play-overlay ${started ? "" : "vsl-play-overlay--cover"}`}
-              onClick={play}
-              aria-label="Reproduzir vídeo de apresentação"
+              onClick={() => {
+                if (videoRef.current) videoRef.current.currentTime = 0;
+                void play();
+              }}
             >
-              {!started && (
-                <>
-                  <img className="vsl-cover-plane" src={simboloAviao.url} alt="" width={561} height={198} />
-                  <img className="vsl-cover-logo" src={logoColorida.url} alt="" width={640} height={542} />
-                </>
-              )}
-              <span className="vsl-play-ring">
-                <Play size={34} fill="currentColor" />
-              </span>
-              <span>ASSISTA À APRESENTAÇÃO</span>
+              Assistir novamente
             </button>
-          )}
-          {ended && (
-            <div className="vsl-finish">
-              <CheckCircle2 size={34} />
-              <strong>Pronto para começar?</strong>
-              <a href="#planos">
-                Conhecer os planos <ArrowRight size={18} />
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  setEnded(false);
-                  if (videoRef.current) videoRef.current.currentTime = 0;
-                }}
-              >
-                Assistir novamente
-              </button>
-            </div>
-          )}
-          {error && (
-            <div className="vsl-error" role="status">
-              A apresentação estará disponível após o envio do vídeo ao armazenamento do projeto.
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+        {error && (
+          <div className="vsl-error" role="status">
+            Não foi possível carregar o vídeo agora. Tente novamente em instantes.
+          </div>
+        )}
       </div>
-      {floating && (
-        <div className="mini-player">
-          <button
-            className="mini-player__close"
-            type="button"
-            aria-label="Fechar mini player"
-            onClick={() => {
-              videoRef.current?.pause();
-              setFloating(false);
-            }}
-          >
-            <X size={18} />
-          </button>
-          <div className="mini-player__caption">Apresentação em andamento</div>
-          <button type="button" className="mini-player__return" onClick={() => sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}>
-            Voltar ao vídeo <ArrowRight size={16} />
-          </button>
-        </div>
-      )}
-    </>
+    </div>
   );
 }
 
@@ -338,41 +335,74 @@ function FeatureCard({ item, index }: { item: (typeof features)[number]; index: 
   );
 }
 
-/** Telas ilustradas (sem dados reais): painel do estoque compartilhado e anúncio no celular. */
+/** Passo a passo ilustrado (sem dados reais): do estoque compartilhado até a venda. */
 function Showcase() {
-  const rows = [Headphones, Watch, Shirt];
+  const stock = [Headphones, Watch, Shirt];
   return (
     <div className="showcase" data-reveal>
       <Watermark />
-      <div className="showcase-copy">
+      <div className="showcase-head">
         <span className="kicker">Estoque compartilhado</span>
         <h3>Do nosso estoque para o seu anúncio.</h3>
-        <ol className="showcase-steps">
-          <li><span>1</span>Escolha os produtos a pronta entrega</li>
-          <li><span>2</span>Anuncie com fotos e descrições prontas</li>
-          <li><span>3</span>Vendeu? Só então você paga o produto</li>
-        </ol>
+        <p>São só três passos. E você só paga o produto no último.</p>
       </div>
-      <div className="mock-stage" aria-hidden="true">
-        <div className="mock-panel">
-          <div className="mock-bar"><i /><i /><i /><b>Estoque compartilhado</b></div>
-          <div className="mock-rows">
-            {rows.map((Icon, i) => (
-              <div className="mock-row" key={i}>
-                <span className="mock-thumb"><Icon size={22} strokeWidth={1.7} /></span>
-                <span className="mock-lines"><i /><i /></span>
-                <span className="mock-tag">Pronta entrega</span>
-              </div>
-            ))}
+      <ol className="flow">
+        <li className="flow-step" style={{ "--i": 0 } as CSSProperties}>
+          <div className="flow-art" aria-hidden="true">
+            <span className="flow-art__label">Nosso estoque</span>
+            <div className="flow-stock">
+              {stock.map((Icon, i) => (
+                <span className={`flow-tile ${i === 1 ? "is-picked" : ""}`} key={i}>
+                  <Icon size={30} strokeWidth={1.6} />
+                  {i === 1 && <b><Check size={12} strokeWidth={3.5} /></b>}
+                </span>
+              ))}
+            </div>
+            <span className="flow-pill"><Check size={13} strokeWidth={3} />Pronta entrega</span>
           </div>
+          <div className="flow-title"><span className="flow-num">1</span><h4>Você escolhe</h4></div>
+          <p>Mais de 1.000 unidades a pronta entrega no nosso estoque.</p>
+          <span className="flow-arrow" aria-hidden="true"><ArrowRight size={18} strokeWidth={2.8} /></span>
+        </li>
+        <li className="flow-step" style={{ "--i": 1 } as CSSProperties}>
+          <div className="flow-art" aria-hidden="true">
+            <span className="flow-art__label">Seu anúncio</span>
+            <div className="flow-ad">
+              <span className="flow-ad__photo"><Watch size={40} strokeWidth={1.4} /></span>
+              <span className="flow-ad__body"><i /><i /><em>Comprar</em></span>
+            </div>
+            <div className="flow-chips">
+              <span><Check size={12} strokeWidth={3.5} />Fotos</span>
+              <span><Check size={12} strokeWidth={3.5} />Vídeos</span>
+              <span><Check size={12} strokeWidth={3.5} />Descrição</span>
+            </div>
+          </div>
+          <div className="flow-title"><span className="flow-num">2</span><h4>Você anuncia</h4></div>
+          <p>Fotos, vídeos e descrições já vêm prontos para publicar.</p>
+          <span className="flow-arrow" aria-hidden="true"><ArrowRight size={18} strokeWidth={2.8} /></span>
+        </li>
+        <li className="flow-step" style={{ "--i": 2 } as CSSProperties}>
+          <div className="flow-art" aria-hidden="true">
+            <span className="flow-art__label">Sua venda</span>
+            <div className="flow-toast"><b><Check size={15} strokeWidth={3.2} /></b>Venda realizada</div>
+            <div className="flow-row"><Wallet size={18} strokeWidth={1.9} />Agora sim, você paga o produto</div>
+            <div className="flow-row"><Clock size={18} strokeWidth={1.9} />Despacho em até 24h úteis</div>
+          </div>
+          <div className="flow-title"><span className="flow-num">3</span><h4>Vendeu? Só então paga</h4></div>
+          <p>A gente embala e despacha. Você fica livre para vender mais.</p>
+        </li>
+      </ol>
+      <div className="flow-split">
+        <div className="flow-side flow-side--us">
+          <small>A Drop Fácil Brasil cuida de</small>
+          <div><span>Estoque</span><span>Embalagem</span><span>Despacho</span></div>
         </div>
-        <div className="mock-toast"><span><Check size={15} strokeWidth={3} /></span>Venda realizada</div>
-        <div className="mock-phone">
-          <div className="mock-phone__photo"><Headphones size={64} strokeWidth={1.3} /></div>
-          <div className="mock-phone__body"><i /><i /><div className="mock-phone__buy">Comprar</div></div>
+        <div className="flow-side">
+          <small>Você cuida de</small>
+          <div><span>Anunciar</span><span>Vender</span></div>
         </div>
-        <span className="mock-caption">Ilustração</span>
       </div>
+      <span className="mock-caption">Ilustração</span>
     </div>
   );
 }
@@ -383,24 +413,26 @@ function Marketplaces() {
   return (
     <>
       <div className="major-grid">
-        {MAJOR_CHANNELS.map((name, i) => (
-          <div className="major-logo" key={name} style={delay(i)} data-reveal data-focus>
-            <strong>{name}</strong>
+        {CHANNELS.filter((c) => c.auto).map((c, i) => (
+          <div className="major-logo" key={c.name} style={delay(i)} data-reveal data-focus>
+            <img src={c.logo} alt="" width={c.w} height={c.h} loading="lazy" />
+            <strong>{c.name}</strong>
             <span className="badge"><Check size={14} strokeWidth={3} />Integração automática</span>
           </div>
         ))}
       </div>
       <div className="minor" data-reveal>
         <div className="minor-head">
-          <span className="badge badge--ghost">Cadastro manual</span>
-          <button type="button" className="marquee-toggle" onClick={() => setStopped(!stopped)} aria-pressed={stopped}>
+          <span className="minor-title">Todos os canais para você vender</span>
+          <button type="button" className="marquee-toggle" onClick={() => setStopped(!stopped)}>
             {stopped ? <Play size={15} /> : <Pause size={15} />}
             {stopped ? "Continuar" : "Pausar"}
           </button>
         </div>
         <div
           className={`marquee ${stopped || touching ? "is-paused" : ""}`}
-          aria-label="Canais com cadastro manual"
+          role="group"
+          aria-label="Canais de venda"
           onPointerDown={(e) => e.pointerType !== "mouse" && setTouching(true)}
           onPointerUp={() => setTouching(false)}
           onPointerCancel={() => setTouching(false)}
@@ -409,8 +441,12 @@ function Marketplaces() {
           <div className="marquee-track">
             {[0, 1].map((copy) => (
               <div className="marquee-group" key={copy} aria-hidden={copy === 1}>
-                {MANUAL_CHANNELS.map((name) => (
-                  <div className="market-logo" key={name}>{name}</div>
+                {CHANNELS.map((c) => (
+                  <div className={`market-chip ${c.auto ? "is-auto" : ""}`} key={c.name}>
+                    <img src={c.logo} alt="" width={c.w} height={c.h} loading="lazy" />
+                    <strong>{c.name}</strong>
+                    <small>{c.auto ? "Integração automática" : "Cadastro manual"}</small>
+                  </div>
                 ))}
               </div>
             ))}
