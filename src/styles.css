@@ -399,12 +399,25 @@ body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 .showcase-head { position: relative; z-index: 1; max-width: 640px; margin: 0 auto 44px; text-align: center; }
 .showcase-head h3 { margin-top: 18px; font-size: clamp(28px, 3.2vw, 40px); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
 .showcase-head p { margin-top: 14px; font-size: 17px; line-height: 1.6; color: var(--df-text-soft); }
+.flow-demo-note { display: block; margin-top: 10px; font-size: 13px; color: var(--df-text-soft); }
 .flow { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; margin: 0; padding: 0; list-style: none; }
 .flow-step {
   position: relative; display: flex; flex-direction: column; padding: 16px 16px 24px; border-radius: var(--df-radius-card);
   border: 1px solid var(--df-border); background: var(--df-surface);
-  animation: df-step 9s ease-in-out infinite; animation-delay: calc(var(--i) * 3s);
+  transition: border-color 0.25s ease, background 0.25s ease;
 }
+.flow-step.is-active { border-color: var(--df-yellow); background: var(--df-yellow-soft); }
+.flow-step.is-complete { border-color: rgb(241 188 69 / 55%); }
+.flow-action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: auto; padding: 12px; border: 1px solid var(--df-yellow); border-radius: var(--df-radius-pill); background: var(--df-yellow); color: var(--df-on-yellow); font-size: 14px; font-weight: 700; cursor: pointer; }
+.flow-step > p { margin-bottom: 20px; }
+.flow-action:disabled { cursor: default; background: var(--df-surface); border-color: var(--df-border); color: var(--df-text-soft); }
+.flow-action:not(:disabled):hover { box-shadow: 0 0 0 3px var(--df-yellow-soft); }
+.flow-action:focus-visible, .flow-tile:focus-visible { outline: 3px solid var(--df-yellow); outline-offset: 4px; }
+.flow-hint { display: block; margin-top: 12px; font-size: 13px; color: var(--df-text-soft); }
+.flow-tile { min-height: 48px; padding: 0; cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease; }
+.flow-tile:hover { border-color: var(--df-yellow); }
+.flow-ad__body strong { font-size: 13px; }
+.flow-ad__photo, .flow-toast.is-sold { animation: df-swap 0.3s ease both; }
 .flow-art {
   display: flex; flex-direction: column; justify-content: center; gap: 12px; height: 196px; padding: 16px;
   border-radius: 14px; border: 1px solid var(--df-border); background: rgb(0 0 0 / 16%);
@@ -444,7 +457,6 @@ body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 .flow-side--us small { color: var(--df-yellow); }
 .flow-side div { display: flex; flex-wrap: wrap; gap: 8px; }
 .flow-side span { padding: 7px 14px; border-radius: var(--df-radius-pill); background: var(--df-surface); border: 1px solid var(--df-border); font-size: 15px; font-weight: 600; }
-.mock-caption { position: relative; z-index: 1; display: block; margin-top: 18px; text-align: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(255 255 255 / 45%); }
 .center-cta { margin-top: 56px; text-align: center; }
 
 /* ---------- Integrações (verde) ---------- */
@@ -466,10 +478,9 @@ body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 .marquee-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: var(--df-radius-pill); border: 1px solid var(--df-border); background: none; color: var(--df-text-soft); font-size: 14px; font-weight: 600; cursor: pointer; }
 .marquee-toggle:hover { color: var(--df-white); border-color: var(--df-yellow); }
 .marquee { overflow: hidden; touch-action: pan-y; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
-.marquee-track { display: flex; width: max-content; animation: df-marquee 46s linear infinite; }
+.marquee-track { display: flex; width: max-content; animation: df-marquee 22s linear infinite; will-change: transform; }
 .marquee-group { display: flex; gap: 16px; padding-right: 16px; }
 .marquee.is-paused .marquee-track { animation-play-state: paused; }
-@media (hover: hover) { .marquee:hover .marquee-track { animation-play-state: paused; } }
 /* Cartões de vidro: bem transparentes, só a logo se destaca */
 .market-chip {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -577,7 +588,6 @@ body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 @keyframes df-breathe { 0%, 100% { opacity: 0.65; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
 @keyframes df-cta-glow { 0%, 100% { box-shadow: 0 0 0 0 rgb(241 188 69 / 40%); } 50% { box-shadow: 0 0 0 10px rgb(241 188 69 / 0%); } }
 @keyframes df-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
-@keyframes df-step { 0%, 30% { border-color: rgb(241 188 69 / 80%); background: var(--df-yellow-soft); } 40%, 100% { border-color: var(--df-border); background: var(--df-surface); } }
 @keyframes df-nudge { 0%, 100% { translate: -2px 0; } 50% { translate: 3px 0; } }
 @keyframes df-marquee { to { transform: translateX(-50%); } }
 @keyframes df-plan-glow { 0%, 100% { box-shadow: 0 0 0 0 rgb(241 188 69 / 28%); } 50% { box-shadow: 0 0 0 12px rgb(241 188 69 / 0%); } }

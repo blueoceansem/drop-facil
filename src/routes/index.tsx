@@ -337,39 +337,53 @@ function FeatureCard({ item, index }: { item: (typeof features)[number]; index: 
 
 /** Passo a passo ilustrado (sem dados reais): do estoque compartilhado até a venda. */
 function Showcase() {
-  const stock = [Headphones, Watch, Shirt];
+  const stock = [
+    { Icon: Headphones, name: "Fone de ouvido" },
+    { Icon: Watch, name: "Relógio" },
+    { Icon: Shirt, name: "Camiseta" },
+  ];
+  const [picked, setPicked] = useState(1);
+  const [published, setPublished] = useState(false);
+  const [sold, setSold] = useState(false);
+  const product = stock[picked] ?? stock[1]!;
+  const ProductIcon = product.Icon;
+  const reset = () => { setPublished(false); setSold(false); };
   return (
     <div className="showcase" data-reveal>
       <Watermark />
       <div className="showcase-head">
         <span className="kicker">Estoque compartilhado</span>
         <h3>Do nosso estoque para o seu anúncio.</h3>
-        <p>São só três passos. E você só paga o produto no último.</p>
+        <p>Experimente: escolha um produto, crie seu anúncio e simule uma venda.</p>
+        <span className="flow-demo-note">Uma demonstração rápida, sem compra ou publicação real.</span>
       </div>
       <ol className="flow">
-        <li className="flow-step" style={{ "--i": 0 } as CSSProperties}>
-          <div className="flow-art" aria-hidden="true">
+        <li className={`flow-step ${!published ? "is-active" : "is-complete"}`}>
+          <div className="flow-art">
             <span className="flow-art__label">Nosso estoque</span>
             <div className="flow-stock">
-              {stock.map((Icon, i) => (
-                <span className={`flow-tile ${i === 1 ? "is-picked" : ""}`} key={i}>
+              {stock.map(({ Icon, name }, i) => (
+                <button type="button" aria-label={`Escolher ${name}`} aria-pressed={picked === i}
+                  onClick={() => { setPicked(i); reset(); }}
+                  className={`flow-tile ${picked === i ? "is-picked" : ""}`} key={name}>
                   <Icon size={30} strokeWidth={1.6} />
-                  {i === 1 && <b><Check size={12} strokeWidth={3.5} /></b>}
-                </span>
+                  {picked === i && <b><Check size={12} strokeWidth={3.5} /></b>}
+                </button>
               ))}
             </div>
-            <span className="flow-pill"><Check size={13} strokeWidth={3} />Pronta entrega</span>
+            <span className="flow-pill"><Check size={13} strokeWidth={3} />{product.name}</span>
           </div>
           <div className="flow-title"><span className="flow-num">1</span><h4>Você escolhe</h4></div>
           <p>Mais de 1.000 unidades a pronta entrega no nosso estoque.</p>
+          <span className="flow-hint">Toque em um produto para começar.</span>
           <span className="flow-arrow" aria-hidden="true"><ArrowRight size={18} strokeWidth={2.8} /></span>
         </li>
-        <li className="flow-step" style={{ "--i": 1 } as CSSProperties}>
-          <div className="flow-art" aria-hidden="true">
+        <li className={`flow-step ${published ? "is-complete" : ""}`}>
+          <div className="flow-art">
             <span className="flow-art__label">Seu anúncio</span>
             <div className="flow-ad">
-              <span className="flow-ad__photo"><Watch size={40} strokeWidth={1.4} /></span>
-              <span className="flow-ad__body"><i /><i /><em>Comprar</em></span>
+              <span className="flow-ad__photo" key={picked}><ProductIcon size={40} strokeWidth={1.4} /></span>
+              <span className="flow-ad__body"><strong>{product.name}</strong><i /><em>{published ? "Anúncio pronto" : "Seu próximo anúncio"}</em></span>
             </div>
             <div className="flow-chips">
               <span><Check size={12} strokeWidth={3.5} />Fotos</span>
@@ -379,17 +393,24 @@ function Showcase() {
           </div>
           <div className="flow-title"><span className="flow-num">2</span><h4>Você anuncia</h4></div>
           <p>Fotos, vídeos e descrições já vêm prontos para publicar.</p>
+          <button type="button" className="flow-action" onClick={() => { setPublished(true); setSold(false); }} disabled={published}>
+            {published ? <Check size={16} /> : <ArrowRight size={16} />}{published ? "Anúncio criado" : "Criar anúncio de exemplo"}
+          </button>
           <span className="flow-arrow" aria-hidden="true"><ArrowRight size={18} strokeWidth={2.8} /></span>
         </li>
-        <li className="flow-step" style={{ "--i": 2 } as CSSProperties}>
-          <div className="flow-art" aria-hidden="true">
+        <li className={`flow-step ${published && !sold ? "is-active" : ""} ${sold ? "is-complete" : ""}`}>
+          <div className="flow-art" aria-live="polite">
             <span className="flow-art__label">Sua venda</span>
-            <div className="flow-toast"><b><Check size={15} strokeWidth={3.2} /></b>Venda realizada</div>
-            <div className="flow-row"><Wallet size={18} strokeWidth={1.9} />Agora sim, você paga o produto</div>
-            <div className="flow-row"><Clock size={18} strokeWidth={1.9} />Despacho em até 24h úteis</div>
+            <div className={`flow-toast ${sold ? "is-sold" : ""}`} key={String(sold)}><b>{sold ? <Check size={15} strokeWidth={3.2} /> : <Store size={15} />}</b>{sold ? "Venda simulada!" : "Venda primeiro. Pague depois."}</div>
+            <div className="flow-row"><Wallet size={18} strokeWidth={1.9} />{sold ? "Agora sim, você paga o produto" : "Sem comprar estoque antes"}</div>
+            <div className="flow-row"><Clock size={18} strokeWidth={1.9} />{sold ? "Despacho em até 24h úteis" : "A Drop Fácil cuida do despacho"}</div>
           </div>
           <div className="flow-title"><span className="flow-num">3</span><h4>Vendeu? Só então paga</h4></div>
           <p>A gente embala e despacha. Você fica livre para vender mais.</p>
+          <button type="button" className="flow-action" disabled={!published} onClick={() => sold ? reset() : setSold(true)}>
+            {sold ? "Experimentar de novo" : "Simular venda"}<ArrowRight size={16} />
+          </button>
+          {!published && <span className="flow-hint">Crie o anúncio de exemplo primeiro.</span>}
         </li>
       </ol>
       <div className="flow-split">
@@ -402,14 +423,13 @@ function Showcase() {
           <div><span>Anunciar</span><span>Vender</span></div>
         </div>
       </div>
-      <span className="mock-caption">Ilustração</span>
     </div>
   );
 }
 
 function Marketplaces() {
-  const [stopped, setStopped] = useState(false);
-  const [touching, setTouching] = useState(false);
+  const [stopped, setStopped] = useState(true);
+  useEffect(() => { setStopped(prefersReducedMotion()); }, []);
   return (
     <>
       <div className="major-grid">
@@ -424,19 +444,15 @@ function Marketplaces() {
       <div className="minor" data-reveal>
         <div className="minor-head">
           <span className="minor-title">Todos os canais para você vender</span>
-          <button type="button" className="marquee-toggle" onClick={() => setStopped(!stopped)}>
+          <button type="button" className="marquee-toggle" onClick={() => setStopped((value) => !value)}>
             {stopped ? <Play size={15} /> : <Pause size={15} />}
             {stopped ? "Continuar" : "Pausar"}
           </button>
         </div>
         <div
-          className={`marquee ${stopped || touching ? "is-paused" : ""}`}
+          className={`marquee ${stopped ? "is-paused" : ""}`}
           role="group"
           aria-label="Canais de venda"
-          onPointerDown={(e) => e.pointerType !== "mouse" && setTouching(true)}
-          onPointerUp={() => setTouching(false)}
-          onPointerCancel={() => setTouching(false)}
-          onPointerLeave={() => setTouching(false)}
         >
           <div className="marquee-track">
             {[0, 1].map((copy) => (
