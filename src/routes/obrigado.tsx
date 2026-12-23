@@ -6,10 +6,17 @@ import logoColorida from "@/assets/dropfacil-logo-colorida.png.asset.json";
 
 const PLATFORM_LOGIN = "https://app.dropfacilbrasil.com/";
 
-const nextSteps = [
-  "Confira seu e-mail. Enviamos o seu login e a senha de acesso. Se não encontrar, olhe também o spam e a aba Promoções.",
-  "Entre na plataforma com o login e a senha que você recebeu.",
-  "Conecte suas contas, escolha seus produtos e anuncie. Você só paga o produto depois que o cliente comprar.",
+const nextSteps: Array<{ text: string; bold?: boolean }> = [
+  {
+    text: "Seu primeiro acesso é o seu e-mail e a senha é o seu CPF. Depois você pode alterar.",
+    bold: true,
+  },
+  {
+    text: "Entre na plataforma com o login e a senha que você recebeu.",
+  },
+  {
+    text: "Conecte suas contas, escolha seus produtos e anuncie. Você só paga o produto depois que o cliente comprar.",
+  },
 ];
 
 function ThankYouPage() {
@@ -35,9 +42,9 @@ function ThankYouPage() {
           <h2 id="next-steps-title">Próximos passos</h2>
           <ol>
             {nextSteps.map((step, index) => (
-              <li key={step}>
+              <li key={step.text}>
                 <span className="thank-you-step-number" aria-hidden="true">{index + 1}</span>
-                <p>{step}</p>
+                <p>{step.bold ? <strong>{step.text}</strong> : step.text}</p>
               </li>
             ))}
           </ol>
