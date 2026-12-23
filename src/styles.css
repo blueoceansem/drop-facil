@@ -567,6 +567,44 @@ body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 .contact-line span { color: var(--df-white); }
 .checkout-notice { margin-top: 14px; text-align: center; font-size: 14px; color: var(--df-text-soft); }
 
+/* ---------- Página de agradecimento ---------- */
+.thank-you-page {
+  display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh;
+  overflow-x: clip; background: var(--df-green); color: var(--df-white);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.thank-you-page *, .thank-you-page *::before, .thank-you-page *::after { box-sizing: border-box; }
+.thank-you-page :where(h1, h2, p, ol) { margin: 0; }
+.thank-you-page a { text-decoration: none; }
+.thank-you-page :focus-visible { outline: 3px solid var(--df-yellow); outline-offset: 4px; }
+.thank-you-header { display: flex; justify-content: center; padding: 18px 20px; border-bottom: 1px solid var(--df-border); }
+.thank-you-logo { display: block; width: auto; height: 64px; }
+.thank-you-main { width: min(100% - 40px, 720px); margin: 0 auto; padding: 48px 0 56px; text-align: center; }
+.thank-you-check { margin-bottom: 20px; color: var(--df-yellow); }
+.thank-you-main h1 { font-size: clamp(32px, 8.6vw, 48px); font-weight: 800; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+.thank-you-subtitle { max-width: 580px; margin: 20px auto 0 !important; color: var(--df-text-soft); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+.thank-you-steps { margin-top: 36px; padding: 26px 22px; border: 1px solid var(--df-border); border-radius: var(--df-radius-card); background: var(--df-surface); text-align: left; }
+.thank-you-steps h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.thank-you-steps ol { display: grid; gap: 22px; margin-top: 24px !important; padding: 0; list-style: none; }
+.thank-you-steps li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; align-items: start; }
+.thank-you-step-number { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--df-yellow); color: var(--df-on-yellow); font-size: 16px; font-weight: 800; }
+.thank-you-steps li p { padding-top: 4px; color: var(--df-text-soft); font-size: 16px; line-height: 1.6; }
+.thank-you-cta { width: 100%; min-height: 62px; margin-top: 30px; padding-inline: 24px; font-size: 17px; }
+.thank-you-support { margin-top: 18px !important; color: var(--df-text-soft); font-size: 14px; line-height: 1.55; }
+.thank-you-footer { display: flex; justify-content: center; margin-top: auto; padding: 26px 20px; border-top: 1px solid var(--df-border); }
+.thank-you-footer img { display: block; width: auto; height: 58px; }
+
+@media (min-width: 768px) {
+  .thank-you-header { padding-block: 22px; }
+  .thank-you-logo { height: 76px; }
+  .thank-you-main { padding-block: 64px; }
+  .thank-you-steps { margin-top: 42px; padding: 32px 36px; }
+  .thank-you-steps h2 { font-size: 24px; }
+  .thank-you-cta { width: auto; min-width: 330px; margin-top: 34px; padding-inline: 36px; }
+  .thank-you-footer img { height: 66px; }
+}
+
 /* ---------- Rodapé ---------- */
 .site-footer { position: relative; background: var(--df-green); border-top: 1px solid var(--df-border); padding: 44px 0; }
 .footer-content { display: flex; align-items: center; justify-content: space-between; gap: 24px; }

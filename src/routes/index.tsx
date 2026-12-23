@@ -29,15 +29,13 @@ import logoShopee from "@/assets/canal-shopee.png.asset.json";
 import logoShopify from "@/assets/canal-shopify.png.asset.json";
 import logoTikTok from "@/assets/canal-tiktok-shop.png.asset.json";
 import logoWoo from "@/assets/canal-woocommerce.png.asset.json";
+import { checkoutUrlWithCampaign } from "@/lib/checkout";
 
-/**
- * Drop Fácil Brasil — página de vendas (LP/VSL) no padrão do manual da marca.
- * Substitua os endereços abaixo pelos URLs oficiais antes da publicação de vendas.
- */
+/** Drop Fácil Brasil — página de vendas (LP/VSL) no padrão do manual da marca. */
 const CHECKOUT: Record<"mensal" | "anual" | "trimestral", string> = {
-  mensal: "",
-  anual: "",
-  trimestral: "",
+  mensal: "https://pay.kirvano.com/c33839f7-3deb-495c-97e5-a4fb264099dc",
+  anual: "https://pay.kirvano.com/0f3ebd2c-91a3-4225-8fa2-d7940b725a16",
+  trimestral: "https://pay.kirvano.com/9c18750a-cd28-4362-97d6-f00a54ef1129",
 };
 const WHATSAPP = "";
 const VSL_URL = vslVideo.url;
@@ -564,14 +562,12 @@ function PlanCard({ plan, index }: { plan: (typeof plans)[number]; index: number
       )}
       <p>{plan.desc}</p>
       <a
-        href={checkout || "#contato"}
+        href={checkout}
         className={`button-main plan-cta ${plan.featured ? "button-main--glow" : ""}`}
-        aria-label={`${plan.cta}${!checkout ? ": checkout a configurar" : ""}`}
-        onClick={(e) => {
-          if (!checkout) {
-            e.preventDefault();
-            document.getElementById("checkout-notice")?.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
+        aria-label={plan.cta}
+        onClick={(event) => {
+          event.preventDefault();
+          window.location.assign(checkoutUrlWithCampaign(checkout, window.location.search));
         }}
       >
         {plan.cta}
@@ -761,11 +757,6 @@ function App() {
               <span>Fale com a nossa equipe no WhatsApp.</span>
             )}
           </div>
-          {!Object.values(CHECKOUT).every(Boolean) && (
-            <p id="checkout-notice" className="checkout-notice" role="status">
-              Os links de checkout ainda precisam ser configurados para habilitar as contratações.
-            </p>
-          )}
         </div>
       </section>
 
